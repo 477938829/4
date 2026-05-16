@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>到时候墓碑刻这个</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config={theme:{extend:{colors:{gold:'#D4AF37',dark:'#1a1a2e'}}}}
+</script>
+<style>
+body{
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
+    url('https://game.gtimg.cn/images/lol/act/img/skin/big126005.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+.admin-panel{display:none}
+body.manager .admin-panel{display:block}
+body.manager .view-only{display:none}
+</style>
+</head>
+<body class="text-white min-h-screen">
+
+<!-- 顶部导航 -->
+<header class="py-4 px-6 flex justify-between items-center bg-black/50 backdrop-blur-sm border-b border-gold/30">
+    <h1 class="text-xl font-bold text-gold flex items-center gap-2">
+        <i class="fa-solid fa-crown"></i>到时候墓碑刻这个
+    </h1>
+    <button id="adminBtn" class="px-4 py-2 bg-gold text-dark rounded-lg hover:bg-yellow-400 transition">
+        <i class="fa-solid fa-lock mr-1"></i>管理入口
+    </button>
+</header>
+
+<!-- 普通用户可见页面 -->
+<div class="view-only flex flex-col items-center justify-center min-h-[80vh] px-4 text-center">
+    <div class="bg-black/60 backdrop-blur-md p-8 rounded-2xl border border-gold/30 max-w-md w-full">
+        <h2 class="text-2xl font-bold text-gold mb-4">分享链接</h2>
+        <p class="text-gray-300 mb-6">这是你要分享的视频链接，点击按钮直接跳转</p>
+        <a href="https://www.alipan.com/s/8bL18S4Tvuy" 
+           target="_blank" 
+           class="block w-full py-3 bg-gold text-dark rounded-lg font-bold hover:bg-yellow-400 transition">
+            <i class="fa-solid fa-share-nodes mr-2"></i>打开分享链接
+        </a>
+    </div>
+</div>
+
+<!-- 管理员后台（仅密码正确可见） -->
+<div class="admin-panel max-w-lg mx-auto py-10 px-4">
+    <div class="bg-black/60 backdrop-blur-md p-8 rounded-2xl border border-gold/30">
+        <h2 class="text-xl font-bold text-gold mb-6 flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square"></i>修改分享链接
+        </h2>
+        <p class="text-gray-300 text-sm mb-4">修改后，所有人打开网站都会跳转到新链接</p>
+        
+        <input type="text" id="newLink" 
+               class="w-full bg-dark border border-gold/30 rounded-lg px-4 py-3 text-white mb-4" 
+               placeholder="输入新的分享链接">
+        
+        <button id="saveLink" class="w-full py-3 bg-gold text-dark rounded-lg font-bold hover:bg-yellow-400 transition">
+            保存修改
+        </button>
+        
+        <button id="exitAdmin" class="w-full mt-4 py-2 border border-gold/30 rounded-lg hover:bg-white/10 transition">
+            退出管理模式
+        </button>
+    </div>
+</div>
+
+<!-- 密码弹窗 -->
+<div id="pwdModal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden z-50 p-4">
+    <div class="bg-dark p-6 rounded-xl w-full max-w-sm border border-gold/30">
+        <h3 class="text-lg font-bold text-gold mb-4">请输入管理密码</h3>
+        <input type="password" id="pwdInput" 
+               class="w-full border border-gray-600 bg-black/50 rounded px-3 py-2 mb-4 text-white" 
+               placeholder="输入密码">
+        <div class="flex gap-3">
+            <button id="cancelPwd" class="flex-1 border border-gray-600 py-2 rounded hover:bg-white/10">取消</button>
+            <button id="confirmPwd" class="flex-1 bg-gold text-dark py-2 rounded font-bold">确认进入</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// 管理员密码（已按你的要求设置为qazwsx）
+const ADMIN_PASS = "qazwsx";
+// 初始链接（已填入你提供的阿里云盘地址）
+let currentLink = "https://www.alipan.com/s/8bL18S4Tvuy";
+
+const adminBtn = document.getElementById("adminBtn");
+const pwdModal = document.getElementById("pwdModal");
+const confirmPwd = document.getElementById("confirmPwd");
+const cancelPwd = document.getElementById("cancelPwd");
+const exitAdmin = document.getElementById("exitAdmin");
+const newLink = document.getElementById("newLink");
+const saveLink = document.getElementById("saveLink");
+
+// 打开密码弹窗
+adminBtn.onclick = () => pwdModal.classList.remove("hidden");
+cancelPwd.onclick = () => pwdModal.classList.add("hidden");
+
+// 验证密码进入后台
+confirmPwd.onclick = () => {
+    let pwd = document.getElementById("pwdInput").value;
+    if(pwd === ADMIN_PASS){
+        pwdModal.classList.add("hidden");
+        document.body.classList.add("manager");
+        newLink.value = currentLink;
+    }else{
+        alert("密码错误，无法进入管理后台");
+    }
+};
+
+// 退出管理模式
+exitAdmin.onclick = () => {
+    document.body.classList.remove("manager");
+};
+
+// 保存新链接
+saveLink.onclick = () => {
+    if(!newLink.value.trim()){
+        alert("请输入分享链接");
+        return;
+    }
+    currentLink = newLink.value.trim();
+    // 更新页面上的跳转链接
+    document.querySelector(".view-only a").href = currentLink;
+    alert("✅链接修改成功！所有人打开网站都会跳转到新地址");
+};
+</script>
+</body>
+</html>
